@@ -18,8 +18,10 @@ const fetchWithRetry = async (url: URL, attempts = 4): Promise<Response> => {
     }
 };
 
+export const gameHost = (Bun.env.LOFT_HOST || 'https://shellshock.io').replace(/\/+$/, '');
+
 export const xfetch = (pathname: string) => {
-    const url = new URL(pathname, 'https://shellshock.io');
+    const url = new URL(pathname, gameHost);
     url.searchParams.set('cacheBust', Date.now().toString());
     return fetchWithRetry(url);
 };
@@ -74,6 +76,8 @@ export const prune = (relDir: string, keep: Set<string>) => {
 
 export const processJS = (input: ArrayBuffer) => {
     const bytes = new Uint8Array(input);
+    const head = bytes.subarray(0, 1024);
+    if (head.every(b => b === 9 || b === 10 || b === 13 || (b >= 32 && b < 127))) return new TextDecoder().decode(bytes);
     for (let i = 0; i < bytes.length; i++) bytes[i] ^= (88 + i) & 0x7F;
     return new TextDecoder().decode(bytes);
 };

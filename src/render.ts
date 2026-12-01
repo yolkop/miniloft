@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core';
 
-import { exists, log, write } from './util.ts';
+import { exists, gameHost, log, write } from './util.ts';
 
 const chromePaths = [
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -96,7 +96,7 @@ const attempt = async (executablePath: string, items: any[]) => {
         ready.catch(() => { });
 
         log('items: loading game...');
-        await page.goto('https://shellshock.io', { waitUntil: 'networkidle2', timeout: 120_000 });
+        await page.goto(gameHost, { waitUntil: 'networkidle2', timeout: 120_000 });
         await ready;
         log('items: renderer loaded, rendering...');
 

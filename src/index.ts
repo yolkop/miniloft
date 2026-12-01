@@ -167,12 +167,24 @@ const yolkbot = async () => {
         manifest[name] = `${hash(content)}|${loftUrl}/${rel}`;
     };
 
-    const mapEdit = await (await xfetch('/js/mapEdit.js')).text();
-    const start = mapEdit.indexOf('var CloseCode = {');
-    const end = mapEdit.indexOf('var CommCodeToKey', start);
-    if (start < 0 || end < 0) throw new Error('could not find CloseCode/CommCode in mapEdit.js');
+    const readCodes = async () => {
+        const closeMatch = js.match(/var ([\w$]+)=\{gameNotFound:/);
+        const commMatch = js.match(/var ([\w$]+)=\{swapWeapon_:/);
+        if (closeMatch && commMatch && commMatch.index! > closeMatch.index!) {
+            const commLiteral = sliceLiteral(js, /\{swapWeapon_:/, 'CommCode');
+            const end = js.indexOf('var ', js.indexOf(commLiteral) + commLiteral.length);
+            if (end < 0) throw new Error('could not find the end of CommCode in shellshock.js');
+            return sandboxed(`${js.slice(closeMatch.index, end)}\nJSON.stringify({ CloseCode: ${closeMatch[1]}, CommCode: ${commMatch[1]} });`);
+        }
 
-    const codes = sandboxed(`${mapEdit.slice(start, end)}\nJSON.stringify({ CloseCode, CommCode });`) as Record<string, Record<string, number>>;
+        const mapEdit = await (await xfetch('/js/mapEdit.js')).text();
+        const start = mapEdit.indexOf('var CloseCode = {');
+        const end = mapEdit.indexOf('var CommCodeToKey', start);
+        if (start < 0 || end < 0) throw new Error('could not find CloseCode/CommCode in shellshock.js or mapEdit.js');
+        return sandboxed(`${mapEdit.slice(start, end)}\nJSON.stringify({ CloseCode, CommCode });`);
+    };
+
+    const codes = await readCodes() as Record<string, Record<string, number>>;
     for (const [name, code] of Object.entries(codes)) {
         assert(code && Object.keys(code).length && Object.values(code).every(Number.isInteger), `${name} looks wrong`);
         publish(`comm/${name}.json`, name, JSON.stringify(Object.fromEntries(Object.entries(code).map(([k, v]) => [k.replaceAll('_', ''), v])), null, 4));
