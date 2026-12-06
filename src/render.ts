@@ -11,9 +11,9 @@ const chromePaths = [
     '/usr/bin/google-chrome-stable',
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    ...(Bun.env.LOCALAPPDATA ? [
-        `${Bun.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`,
-        `${Bun.env.LOCALAPPDATA}\\Chromium\\Application\\chrome.exe`
+    ...(process.env.LOCALAPPDATA ? [
+        `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`,
+        `${process.env.LOCALAPPDATA}\\Chromium\\Application\\chrome.exe`
     ] : []),
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
 ];
@@ -21,7 +21,7 @@ const chromePaths = [
 const ITEM_TIMEOUT = 30_000;
 
 export default async (all: any[]) => {
-    const executablePath = Bun.env.CHROMIUM_PATH || chromePaths.find(p => Bun.file(p).size > 0);
+    const executablePath = process.env.CHROMIUM_PATH || chromePaths.find(p => Bun.file(p).size > 0);
     if (!executablePath) throw new Error('no chromium found, set CHROMIUM_PATH');
 
     const skipped = new Set<number>();
@@ -59,7 +59,7 @@ const attempt = async (executablePath: string, items: any[]) => {
         executablePath,
         headless: true,
         protocolTimeout: items.length * (ITEM_TIMEOUT + 5_000) + 300_000,
-        args: asRoot || Bun.env.LOFT_NO_SANDBOX ? ['--no-sandbox', '--disable-setuid-sandbox'] : []
+        args: asRoot || process.env.LOFT_NO_SANDBOX ? ['--no-sandbox', '--disable-setuid-sandbox'] : []
     });
 
     try {

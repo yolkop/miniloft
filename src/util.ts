@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
-export const outDir = path.resolve(Bun.env.LOFT_OUT || path.join(import.meta.dirname, '..', 'out'));
+export const outDir = path.resolve(process.env.LOFT_OUT || path.join(import.meta.dirname, '..', 'out'));
 
 const fetchWithRetry = async (url: URL, attempts = 4): Promise<Response> => {
     for (let attempt = 1; ; attempt++) {
@@ -18,7 +18,7 @@ const fetchWithRetry = async (url: URL, attempts = 4): Promise<Response> => {
     }
 };
 
-export const gameHost = (Bun.env.LOFT_HOST || 'https://shellshock.io').replace(/\/+$/, '');
+export const gameHost = (process.env.LOFT_HOST || 'https://shellshock.io').replace(/\/+$/, '');
 
 export const xfetch = (pathname: string) => {
     const url = new URL(pathname, gameHost);

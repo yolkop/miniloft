@@ -55,10 +55,10 @@ export const login = async () => {
 
     if (!accounts!.length) fail('your Cloudflare login has no accounts');
 
-    if (Bun.env.CLOUDFLARE_ACCOUNT_ID && !accounts!.some(a => a.id === Bun.env.CLOUDFLARE_ACCOUNT_ID))
-        fail(`CLOUDFLARE_ACCOUNT_ID ${Bun.env.CLOUDFLARE_ACCOUNT_ID} isn't one of your accounts`);
+    if (process.env.CLOUDFLARE_ACCOUNT_ID && !accounts!.some(a => a.id === process.env.CLOUDFLARE_ACCOUNT_ID))
+        fail(`CLOUDFLARE_ACCOUNT_ID ${process.env.CLOUDFLARE_ACCOUNT_ID} isn't one of your accounts`);
 
-    let account = accounts!.find(a => a.id === Bun.env.CLOUDFLARE_ACCOUNT_ID) ?? (accounts!.length === 1 ? accounts![0] : undefined);
+    let account = accounts!.find(a => a.id === process.env.CLOUDFLARE_ACCOUNT_ID) ?? (accounts!.length === 1 ? accounts![0] : undefined);
 
     while (!account) {
         accounts!.forEach((a, i) => console.log(`  ${i + 1}) ${a.name} (${a.id})`));
@@ -92,7 +92,7 @@ export const login = async () => {
     }
     if (!deleted) log('warning: couldn\'t delete the "miniloft-preflight" worker, remove it from the Cloudflare dashboard');
 
-    if (Bun.env.LOFT_URL) return { accountId: account.id, url: Bun.env.LOFT_URL.replace(/\/+$/, '') };
+    if (process.env.LOFT_URL) return { accountId: account.id, url: process.env.LOFT_URL.replace(/\/+$/, '') };
 
     const subdomainApi = (method: string, body?: object) => fetch(`https://api.cloudflare.com/client/v4/accounts/${account.id}/workers/subdomain`, {
         method,
